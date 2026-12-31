@@ -1,10 +1,11 @@
 import {describe, it, expect, vi, beforeEach, afterEach} from 'vitest';
-import {resolveExt, getEnv, exportObjects} from './lib.js';
+import {resolveExt, exportObjects} from '../src/lib.js';
+import {getEnv} from '../src/environment.js';
 import oracledb from 'oracledb';
 import fse from 'fs-extra';
 import path from 'node:path';
 
-vi.mock('fs-extra');
+vi.mock(import('fs-extra'));
 
 describe('resolveExt', () => {
 	it('should return the correct extension for known object types', () => {
@@ -44,19 +45,21 @@ describe('getEnv', () => {
 	});
 
 	it('should return the environment variable if it exists', () => {
-		process.env.TEST_VAR = 'hello';
+		process.env['TEST_VAR'] = 'hello';
 		expect(getEnv('TEST_VAR', 'default')).toBe('hello');
 	});
 
 	it('should return the default value if the environment variable does not exist', () => {
-		delete process.env.TEST_VAR;
+		delete process.env['TEST_VAR'];
 		expect(getEnv('TEST_VAR', 'default')).toBe('default');
 	});
 });
 
+type ExecuteResult = {rows: unknown[]};
+
 describe('exportObjects', () => {
 	it('should query objects and write them to files', async () => {
-		const mockExecute = vi.fn().mockResolvedValue({
+		const mockExecute = vi.fn<() => Promise<ExecuteResult>>().mockResolvedValue({
 			rows: [
 				{NAME: 'MY_PROC', TYPE: 'PROCEDURE', LINE: 1, TEXT: 'procedure my_proc as\n'},
 				{NAME: 'MY_PROC', TYPE: 'PROCEDURE', LINE: 2, TEXT: 'begin null; end;'},
@@ -85,7 +88,7 @@ describe('exportObjects', () => {
 	});
 
 	it('should apply filters if provided', async () => {
-		const mockExecute = vi.fn().mockResolvedValue({rows: []});
+		const mockExecute = vi.fn<() => Promise<ExecuteResult>>().mockResolvedValue({rows: []});
 		const mockConnection = {
 			execute: mockExecute,
 		} as unknown as oracledb.Connection;

@@ -1,9 +1,11 @@
-import debugLib from 'debug';
-import path from 'node:path';
-import fse from 'fs-extra';
 import {Command} from 'commander';
-import {z} from 'zod';
+import debugLib from 'debug';
+import fse from 'fs-extra';
 import oracledb from 'oracledb';
+import path from 'node:path';
+import {z} from 'zod';
+
+import {getEnv} from './environment.js';
 
 const debug = debugLib('export_objects');
 
@@ -17,7 +19,7 @@ export const OBJECT_TYPE_EXT: Record<string, string> = {
 	'TYPE BODY': '.tpb',
 	'JAVA SOURCE': '.sjp', // stored java — no reliable way to distinguish proc vs func at source level
 	TRIGGER: '.trg',
-} as const;
+};
 
 export const SourceRowSchema = z.strictObject({
 	NAME: z.string(),
@@ -31,16 +33,17 @@ export type SourceRow = z.infer<typeof SourceRowSchema>;
 /**
  * Resolves file extension for a given Oracle object type.
  * Falls back to `.pls` for unknown PL/SQL types.
- * @param objectType
+ * @param objectType - Oracle object type from the data dictionary.
+ * @returns File extension including the leading dot.
  */
 export const resolveExt = (objectType: string): string => OBJECT_TYPE_EXT[objectType.toUpperCase()] ?? '.pls';
 
 /**
  * Queries USER_SOURCE, groups by (name, type), writes one file per object.
- * @param connection
- * @param directory
- * @param filterType
- * @param filterName
+ * @param connection - Open Oracle connection used for the query.
+ * @param directory - Output directory for the exported files.
+ * @param filterType - Optional Oracle object type filter.
+ * @param filterName - Optional Oracle object name filter.
  */
 export const exportObjects = async (
 	connection: oracledb.Connection,
@@ -55,11 +58,11 @@ export const exportObjects = async (
 
 	if (filterType !== null) {
 		conditions.push('UPPER(type) = UPPER(:type)');
-		binds.type = filterType;
+		binds['type'] = filterType;
 	}
 	if (filterName !== null) {
 		conditions.push('UPPER(name) = UPPER(:name)');
-		binds.name = filterName;
+		binds['name'] = filterName;
 	}
 
 	const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
@@ -102,15 +105,14 @@ export const exportObjects = async (
 		const source = `CREATE OR REPLACE\n${body}\n/\n`;
 
 		fse.writeFileSync(filename, source, 'utf8');
-		console.log(`Exported [${type}] "${name}" → "${filename}" (${source.length} bytes)`);
+		process.stdout.write(`Exported [${type}] "${name}" → "${filename}" (${source.length} bytes)\n`);
 		count++;
 	}
 
-	console.log(`\nDone. Exported ${count} object(s).`);
+	process.stdout.write(`\nDone. Exported ${count} object(s).\n`);
 };
 
-export const getEnv = (key: string, defaultValue: string): string => process.env[key] ?? defaultValue;
-
+/** Runs the command-line interface and exports matching Oracle source objects. */
 export const main = async (): Promise<void> => {
 	const program = new Command();
 
@@ -143,7 +145,7 @@ export const main = async (): Promise<void> => {
 	// Validate required string options
 	for (const key of ['connection', 'username', 'password', 'directory'] as const) {
 		if (typeof opts[key] !== 'string') {
-			throw new Error(`Invalid option "${key}": ${String(opts[key])}`);
+			throw new TypeError(`Invalid option "${key}": ${String(opts[key])}`);
 		}
 	}
 	if (!opts.username) {
@@ -153,7 +155,7 @@ export const main = async (): Promise<void> => {
 	const directory = path.resolve(opts.directory);
 	await fse.ensureDir(directory);
 
-	console.log(`Connecting to "${opts.connection}" as "${opts.username}"`);
+	process.stdout.write(`Connecting to "${opts.connection}" as "${opts.username}"\n`);
 	const connection = await oracledb.getConnection({
 		connectionString: opts.connection,
 		user: opts.username,

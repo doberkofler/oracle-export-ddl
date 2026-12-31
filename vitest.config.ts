@@ -2,12 +2,13 @@ import {defineConfig} from 'vitest/config';
 
 export default defineConfig({
 	test: {
-		exclude: ['**/node_modules/**', '**/dist/**'],
+		environment: 'node',
+		include: ['test/**/*.test.ts'],
+		reporters: ['default'],
 		coverage: {
 			provider: 'v8',
 			reporter: ['text', 'lcov'],
 			include: ['src/**/*.ts'],
-			exclude: ['src/types.ts', 'src/index.test.ts', 'src/lint.test.ts', 'src/report-console.test.ts', 'src/report-html.test.ts', 'src/rules.test.ts'],
 			thresholds: {
 				lines: 10,
 				functions: 10,

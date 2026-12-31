@@ -1,75 +1,78 @@
 {
 	"name": "oracle-export-ddl",
 	"version": "0.1.0",
-	"type": "module",
-	"license": "MIT",
-	"author": "Dieter Oberkofler",
-	"files": [
-		"dist"
-	],
 	"keywords": [
-		"oracle",
 		"export",
+		"oracle",
 		"sql"
 	],
-	"bin": {
-		"oracle-export-ddl": "./dist/index.mjs"
-	},
-	"scripts": {
-		"dev": "tsdown --watch",
-		"build": "tsdown",
-		"lint": "tsc && oxlint --type-aware --type-check && npm run prettier",
-		"prettier": "prettier --check .",
-		"prettier-write": "prettier --write .",
-		"test": "vitest run --coverage",
-		"ci": "npm run lint && npm run build && npm run test",
-		"create-changelog": "conventional-changelog -p angular -i CHANGELOG.md -s -r 0",
-		"prepare": "husky"
-	},
-	"main": "./dist/index.mjs",
-	"module": "./dist/index.mjs",
-	"types": "./dist/index.d.ts",
-	"exports": {
-		".": "./dist/index.mjs",
-		"./package.json": "./package.json"
-	},
-	"engines": {
-		"node": ">=22"
-	},
+	"homepage": "https://github.com/doberkofler/oracle-export.ddl#readme",
+	"license": "MIT",
+	"author": "Dieter Oberkofler",
 	"repository": {
 		"type": "git",
 		"url": "git://github.com/doberkofler/oracle-export.ddl.git"
 	},
-	"homepage": "https://github.com/doberkofler/oracle-export.ddl#readme",
-	"devDependencies": {
-		"@commitlint/cli": "^20.4.2",
-		"@commitlint/config-conventional": "^20.4.2",
-		"@eslint/js": "^9.31.0",
-		"@types/cli-progress": "^3.11.6",
-		"@types/debug": "^4.1.12",
-		"@types/node": "^25.3.0",
-		"@types/oracledb": "^6.10.1",
-		"@vitest/coverage-v8": "^4.0.18",
-		"conventional-changelog": "^7.1.1",
-		"conventional-changelog-angular": "^8.1.0",
-		"conventional-changelog-cli": "^5.0.0",
-		"eslint-plugin-regexp": "^3.0.0",
-		"globals": "^17.3.0",
-		"husky": "^9.1.7",
-		"oxlint": "^1.50.0",
-		"oxlint-tsgolint": "^0.15.0",
-		"prettier": "^3.8.1",
-		"tsdown": "^0.20.3",
-		"typescript": "^5.9.3",
-		"vitest": "^4.0.18"
+	"bin": {
+		"oracle-export-ddl": "./dist/index.mjs"
+	},
+	"files": [
+		"dist"
+	],
+	"type": "module",
+	"main": "./dist/index.mjs",
+	"module": "./dist/index.mjs",
+	"types": "./dist/index.d.mts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.mts",
+			"import": "./dist/index.mjs"
+		},
+		"./package.json": "./package.json"
+	},
+	"scripts": {
+		"dev": "tsdown --watch",
+		"build": "tsdown",
+		"typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tsconfig.test.json",
+		"lint": "oxlint",
+		"knip": "knip",
+		"format": "oxfmt --write",
+		"format:check": "oxfmt --check",
+		"test": "vitest run",
+		"test:coverage": "vitest run --coverage",
+		"verify": "pnpm run typecheck && pnpm run lint && pnpm run knip && pnpm run format:check && pnpm run build && pnpm run test:coverage",
+		"create-changelog": "conventional-changelog -p angular -i CHANGELOG.md -r 0",
+		"commitlint": "commitlint",
+		"prepare": "husky"
 	},
 	"dependencies": {
-		"@types/fs-extra": "^11.0.4",
-		"cli-progress": "^3.12.0",
-		"commander": "^14.0.3",
-		"debug": "^4.4.3",
-		"fs-extra": "^11.3.3",
-		"oracledb": "^6.10.0",
-		"zod": "^4.3.6"
+		"commander": "15.1.0",
+		"debug": "4.4.3",
+		"fs-extra": "11.4.1",
+		"oracledb": "26.2.0",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@commitlint/cli": "21.3.0",
+		"@commitlint/config-conventional": "21.3.0",
+		"@types/debug": "4.1.13",
+		"@types/fs-extra": "11.0.4",
+		"@types/node": "26.6.12",
+		"@types/oracledb": "26.1.0",
+		"@vitest/coverage-v8": "5.1.2",
+		"conventional-changelog": "8.1.3",
+		"conventional-changelog-angular": "9.4.3",
+		"eslint-plugin-regexp": "3.3.3",
+		"husky": "9.1.7",
+		"knip": "6.59.0",
+		"oxfmt": "0.85.0",
+		"oxlint": "1.100.0",
+		"oxlint-tsgolint": "7.1.2000",
+		"tsdown": "0.23.13",
+		"typescript": "7.1.2",
+		"vitest": "5.1.2"
+	},
+	"engines": {
+		"node": ">=26"
 	}
 }

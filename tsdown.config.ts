@@ -6,5 +6,7 @@ export default defineConfig({
 	platform: 'node',
 	dts: true,
 	unbundle: true,
-	external: [/^[^./]/], // Mark all non-relative imports as external
+	deps: {
+		neverBundle: [/^[^./]/u], // Mark all non-relative imports as external
+	},
 });

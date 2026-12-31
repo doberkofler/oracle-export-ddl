@@ -12,7 +12,7 @@ A specialized CLI tool to export Oracle procedural objects (Packages, Procedures
 - **Smart Extensions:** Automatically maps Oracle object types to standard file extensions (`.pks`, `.pkb`, `.prc`, `.fnc`, etc.).
 - **SQL*Plus Compatible:** Wraps exported source code with `CREATE OR REPLACE` and the `/` terminator.
 - **Filtering:** Filter by object type or specific object name.
-- **Modern Stack:** Built with TypeScript, Node.js 22+, and `node-oracledb`.
+- **Modern Stack:** Built with TypeScript, Node.js 26+, and `node-oracledb`.
 
 ## Installation
 
@@ -45,13 +45,15 @@ The tool can also be configured using environment variables:
 
 ## Development
 
-See [AGENTS.md](./AGENTS.md) for detailed development guidelines, code style, and testing instructions.
+See [AGENTS.md](./AGENTS.md) and [CONTRIBUTING.md](./CONTRIBUTING.md) for detailed development guidelines, code style, and testing instructions.
+
+Development requires Node.js 26+ and pnpm.
 
 ### Quick Start
 
-1. `npm install`
-2. `npm run build`
-3. `npm run test`
+1. `pnpm install`
+2. `pnpm run build`
+3. `pnpm run verify`
 
 ## License
 
