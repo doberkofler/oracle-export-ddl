@@ -6,12 +6,12 @@
 		"oracle",
 		"sql"
 	],
-	"homepage": "https://github.com/doberkofler/oracle-export.ddl#readme",
+	"homepage": "https://github.com/doberkofler/oracle-export-ddl#readme",
 	"license": "MIT",
 	"author": "Dieter Oberkofler",
 	"repository": {
 		"type": "git",
-		"url": "git://github.com/doberkofler/oracle-export.ddl.git"
+		"url": "https://github.com/doberkofler/oracle-export-ddl.git"
 	},
 	"bin": {
 		"oracle-export-ddl": "./dist/index.mjs"
@@ -73,6 +73,6 @@
 		"vitest": "5.1.2"
 	},
 	"engines": {
-		"node": ">=26"
+		"node": ">=26.0.0"
 	}
 }
